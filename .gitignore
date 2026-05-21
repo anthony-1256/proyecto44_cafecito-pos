@@ -4,7 +4,7 @@
 node_modules/
 
 # =====================
-# ANGULAR
+# ANGULAR (FRONTEND)
 # =====================
 dist/
 .angular/
@@ -14,8 +14,8 @@ coverage/
 # BACKEND / ENV
 # =====================
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
 
 # =====================
 # LOGS
