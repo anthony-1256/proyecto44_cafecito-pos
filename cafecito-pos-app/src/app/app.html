@@ -1,0 +1,152 @@
+<!-- app.html -->
+@if ( authService.isAuthenticated() ) {
+
+    <header class="app-header d-flex align-items-center px-3" style="height: 50px;">
+        <div class="row w-100 align-items-center">
+            
+            <!-- BRAND -->
+            <div class="col-md-2">
+                <a routerLink="/" class="app-header__brand">
+                    ☕ Cafeteria de cafes
+                </a>
+            </div>
+
+            <!-- USER -->
+            <div class="col-md-3 d-flex align-items-center gap-2">
+                <span class="muted" style="font-size: 13px;">
+                    {{ authService.currentUser()?.name }}
+                    <span class="badge badge-accent" style="color: var(--accent-text);">
+                        {{ authService.currentUser()?.role }}
+                    </span>
+                </span>
+
+                <button
+                    class="btn btn-ghost btn-sm"
+                    style="font-size: 12px;"
+                    (click)="logout()">
+                    Salir
+                </button>
+            </div>
+
+            <!-- NAV -->
+            <nav class="col-md-5 h-100 d-flex align-items-center">
+                <div class="row text-center align-items-center h-100" style="gap: 12px;">
+
+                    <!-- VENTA → todos los usuarios autenticados -->
+                    <div class="col">
+                        <a  routerLink="/sales"
+                            routerLinkActive="active"
+                            [routerLinkActiveOptions]="{ exact: true }"
+                            class="nav-link"
+                            style="padding: 4px 8px;">
+                            Venta
+                        </a>
+                    </div>
+
+                    <!-- PRODUCTOS → admin/main_admin -->
+                    @if (
+                        permissionService.can( 'product_create' ) ||
+                        permissionService.can( 'product_edit' ) ||
+                        permissionService.can( 'product_toggle' ) ||
+                        permissionService.can( 'product_delete' )
+                    ) {
+                        <div class="col">
+                            <a  routerLink="/admin/products"
+                                routerLinkActive="active"
+                                [routerLinkActiveOptions]="{ exact: true }"
+                                class="nav-link"
+                                style="padding: 4px 8px;">
+                                Productos
+                            </a>
+                        </div>
+                    }
+
+                    <!-- USUARIOS → admin/main_admin -->
+                    @if ( permissionService.can( 'user_view' ) ) {
+                        <div class="col">
+                            <a  routerLink="/admin/users"
+                                routerLinkActive="active"
+                                [routerLinkActiveOptions]="{ exact: true }"
+                                class="nav-link"
+                                style="padding: 4px 8px;">
+                                Usuarios
+                            </a>
+                        </div>
+                    }
+
+                    <!-- CLIENTES → todos los usuarios autenticados -->
+                    <div class="col">
+                        <a  routerLink="/admin/customers"
+                            routerLinkActive="active"
+                            [routerLinkActiveOptions]="{ exact: true }"
+                            class="nav-link"
+                            style="padding: 4px 8px;">
+                            Clientes
+                        </a>
+                    </div>
+                    
+                </div>
+            </nav>
+
+            <!-- THEME TOGGLE -->
+            <div class="col-md-2 d-flex align-items-center justify-content-end">
+                <button class="theme-toggle" (click)="toggleTheme()">
+                    {{ currentTheme === 'light' ? '🌙' : '☀️' }}
+                </button>
+            </div>
+
+        </div>    
+    </header>
+} <!-- end @if isAuthenticated -->
+
+<!-- NOTA: RUTAS VIVEN EN ROUTER-OUTLET -->
+<main class="container-fluid" style="padding: 0 24px;">
+    <router-outlet />
+</main>
+
+<!-- TOAST CONTAINER --> <!-- <-- ajuste pc#0000n -->
+<style>
+    @keyframes toastSlideIn {
+        from {
+        opacity: 0;
+        transform: translateX(60px);
+        }
+        to {
+        opacity: 1;
+        transform: translateX(0);
+        }
+    }
+    .toast-item {
+        animation: toastSlideIn 0.3s ease forwards;
+        padding: 12px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        font-size: 14px;
+        min-width: 220px;
+        max-width: 360px;
+        color: white;
+        font-weight: 500;
+    }
+    .toast-success { background: #22c55e; }
+    .toast-info    { background: #3b82f6; }
+    .toast-warning { background: #f59e0b; }
+    .toast-error   { background: #ef4444; }
+</style>
+
+<div style="
+    position: fixed;
+    top: 60px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;">
+
+    @for ( toast of toastService.toast$ | async; track toast.id ) {
+        <div class="toast-item toast-{{ toast.type }}">
+        {{ toast.message }}
+        </div>
+    }
+
+</div>
